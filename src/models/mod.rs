@@ -6,6 +6,7 @@ pub use general_setting::*;
 
 // Default values
 const DEFAULT_FN_ID: u8 = 0xaf;
+const DEFAULT_SINGLE_MOD_KEY_ID: u8 = 0x00;
 
 const MACRO_KEY_TRIGGER_IDS: [u8;24] = [
     0xE8, 0xE9, 0xEA, 0xEB, 0xEC, 0xED, 0xEE, 0xEF,
@@ -137,6 +138,7 @@ impl KeyLabel {
 }
 
 pub fn default_fn_id() -> u8 { DEFAULT_FN_ID }
+pub fn default_single_mod_key_id() -> u8 { DEFAULT_SINGLE_MOD_KEY_ID }
 
 
 pub fn default_macro_key_map() -> BTreeMap<u8, MacroKey> {
@@ -155,6 +157,23 @@ pub fn default_media_key_map() -> BTreeMap<u8, u16> {
 
 pub fn default_enable_middle_click() -> bool { false }
 
+/// Physical mouse-button behavior written into the firmware.
+#[derive(Clone, Copy, PartialEq, Debug, Default, Serialize, Deserialize)]
+pub struct MouseButtonSettings {
+    /// Report the middle button as a normal click instead of ThinkPad preferred scrolling.
+    #[serde(default = "default_enable_middle_click")]
+    pub enable_middle_click: bool,
+    /// Never report the left button.
+    #[serde(default)]
+    pub disable_left_click: bool,
+    /// Never report the right button.
+    #[serde(default)]
+    pub disable_right_click: bool,
+    /// Never report the middle button, whether or not ThinkPad preferred scrolling is active.
+    #[serde(default)]
+    pub disable_middle_click: bool,
+}
+
 pub fn default_tp_accel_coeffs() -> TrackPointSpeedSettings {
     TrackPointSpeedSettings { coeffs: TP_ACCEL_COEFFS.iter().map(|row| row.to_vec()).collect() }
 }
@@ -168,14 +187,16 @@ pub struct Config {
     pub layer1: BTreeMap<u8, Option<u8>>, 
     #[serde(default = "default_fn_id")]
     pub fn_id: u8,
+    #[serde(default = "default_single_mod_key_id")]
+    pub single_mod_key_id: u8,
     #[serde(default = "default_tp_accel_coeffs")]
     pub trackpoint_speed_settings: TrackPointSpeedSettings,
     #[serde(default = "default_macro_key_map")]
     pub macro_key_map: BTreeMap<u8, MacroKey>, 
     #[serde(default = "default_media_key_map")]
     pub media_key_map: BTreeMap<u8, u16>,
-    #[serde(default = "default_enable_middle_click")]
-    pub enable_middle_click: bool,
+    #[serde(flatten)]
+    pub mouse_buttons: MouseButtonSettings,
 }
 
 

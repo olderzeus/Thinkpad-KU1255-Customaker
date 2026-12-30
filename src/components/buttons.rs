@@ -1,12 +1,22 @@
 use dioxus::prelude::*;
 use std::collections::BTreeMap;
 use rfd::FileDialog;
-use crate::models::{MacroKey, Board, LogicalLayout, Tab, TrackPointSpeedSettings};
+use crate::models::{MacroKey, MouseButtonSettings, Board, LogicalLayout, Tab, TrackPointSpeedSettings};
+use ku1255_core::flash::CheckedImage;
+use crate::paths;
 use crate::utils::{
-    install_firmware_by_flashsn8,
+    prepare_firmware,
     load_config,
     save_config,
 };
+
+/// Initial folder of the config file dialogs.
+fn examples_dir() -> std::path::PathBuf {
+    paths::examples_dir().unwrap_or_else(|e| {
+        eprintln!("Failed to prepare examples directory: {}", e);
+        paths::data_dir()
+    })
+}
 
 #[component]
 pub fn ButtonCopyLayer(
@@ -30,29 +40,34 @@ pub fn ButtonInstall(
     id_layout_l1: Signal<BTreeMap<u8, Option<u8>>>,
     firmware_future: Resource<Vec<u8>>,
     fn_id: Signal<u8>,
+    single_mod_key_id: Signal<u8>,
     trackpoint_speed_settings: Signal<TrackPointSpeedSettings>,
     macro_key_map: Signal<BTreeMap<u8, MacroKey>>,
     media_key_map: Signal<BTreeMap<u8, u16>>,
-    enable_middle_click: Signal<bool>,
+    mouse_buttons: Signal<MouseButtonSettings>,
     selected_board: ReadSignal<Board>,
     error_msg: Signal<Option<String>>,
+    flash_job: Signal<Option<CheckedImage>>,
 ) -> Element {
     rsx! {
         button {
             class: "px-4 py-2 bg-indigo-900 text-white rounded shadow hover:bg-indigo-600 border border-white",
             onclick: move |_| {
-                install_firmware_by_flashsn8(
+                match prepare_firmware(
                     id_layout_l0,
                     id_layout_l1,
                     firmware_future,
                     fn_id,
+                    single_mod_key_id,
                     trackpoint_speed_settings,
                     macro_key_map,
                     media_key_map,
-                    enable_middle_click,
+                    mouse_buttons,
                     selected_board,
-                    &mut error_msg,
-                );
+                ) {
+                    Ok(image) => flash_job.set(Some(image)),
+                    Err(msg) => error_msg.set(Some(msg)),
+                }
             },
             "Install firmware"
         }
@@ -67,10 +82,11 @@ pub fn ButtonLoad(
     id_layout_l0: Signal<BTreeMap<u8, Option<u8>>>,
     id_layout_l1: Signal<BTreeMap<u8, Option<u8>>>,
     fn_id: Signal<u8>,
+    single_mod_key_id: Signal<u8>,
     trackpoint_speed_settings: Signal<TrackPointSpeedSettings>,
     macro_key_map: Signal<BTreeMap<u8, MacroKey>>,
     media_key_map: Signal<BTreeMap<u8, u16>>,
-    enable_middle_click: Signal<bool>,
+    mouse_buttons: Signal<MouseButtonSettings>,
 ) -> Element {
     rsx! {
         button {
@@ -78,9 +94,7 @@ pub fn ButtonLoad(
             onclick: move |_| {
                 let file = FileDialog::new()
                     .add_filter("Config files", &["json"])
-                    .set_directory(
-                        std::env::current_exe().unwrap().parent().unwrap().join("examples"),
-                    )
+                    .set_directory(examples_dir())
                     .set_title("Select key-remapping file")
                     .pick_file();
                 match file {
@@ -93,10 +107,11 @@ pub fn ButtonLoad(
                                     loaded_id_layout_l0,
                                     loaded_id_layout_l1,
                                     loaded_fn_id,
+                                    loaded_single_mod_key_id,
                                     loaded_trackpoint_speed_settings,
                                     loaded_macro_key_map,
                                     loaded_media_key_map,
-                                    loaded_enable_middle_click,
+                                    loaded_mouse_buttons,
                                 ),
                             ) => {
                                 selected_board_name.set(loaded_board_name);
@@ -104,10 +119,11 @@ pub fn ButtonLoad(
                                 id_layout_l0.set(loaded_id_layout_l0);
                                 id_layout_l1.set(loaded_id_layout_l1);
                                 fn_id.set(loaded_fn_id);
+                                single_mod_key_id.set(loaded_single_mod_key_id);
                                 trackpoint_speed_settings.set(loaded_trackpoint_speed_settings);
                                 macro_key_map.set(loaded_macro_key_map);
                                 media_key_map.set(loaded_media_key_map);
-                                enable_middle_click.set(loaded_enable_middle_click);
+                                mouse_buttons.set(loaded_mouse_buttons);
                             }
                             Err(e) => eprintln!("Failed to load file: {}", e),
                         };
@@ -127,10 +143,11 @@ pub fn ButtonSave(
     id_layout_l0: ReadSignal<BTreeMap<u8, Option<u8>>>,
     id_layout_l1: ReadSignal<BTreeMap<u8, Option<u8>>>,
     fn_id: ReadSignal<u8>,
+    single_mod_key_id: ReadSignal<u8>,
     trackpoint_speed_settings: ReadSignal<TrackPointSpeedSettings>,
     macro_key_map: ReadSignal<BTreeMap<u8, MacroKey>>,
     media_key_map: ReadSignal<BTreeMap<u8, u16>>,
-    enable_middle_click: ReadSignal<bool>,
+    mouse_buttons: ReadSignal<MouseButtonSettings>,
 ) -> Element {
     rsx! {
         button {
@@ -138,9 +155,7 @@ pub fn ButtonSave(
             onclick: move |_| {
                 let save_path = FileDialog::new()
                     .add_filter("JSON files", &["json"])
-                    .set_directory(
-                        std::env::current_exe().unwrap().parent().unwrap().join("examples"),
-                    )
+                    .set_directory(examples_dir())
                     .set_file_name("config.json")
                     .set_title("Set config filepath")
                     .save_file();
@@ -154,10 +169,11 @@ pub fn ButtonSave(
                             &id_layout_l0(),
                             &id_layout_l1(),
                             fn_id(),
+                            single_mod_key_id(),
                             trackpoint_speed_settings(),
                             &macro_key_map(),
                             &media_key_map(),
-                            enable_middle_click(),
+                            mouse_buttons(),
                         );
                     }
                     None => println!("Cancel"),

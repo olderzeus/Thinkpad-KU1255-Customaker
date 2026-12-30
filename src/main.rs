@@ -1,9 +1,10 @@
-use std::path::Path;
 use std::sync::Arc;
 use std::collections::BTreeMap;
 
 mod components;
 mod models;
+mod paths;
+mod resources;
 mod utils;
 
 use dioxus::prelude::*;
@@ -16,8 +17,10 @@ use components::{
     ButtonSave,
     ButtonTab,
     ErrorMessage,
+    FlashDialog,
     Keyboard,
     SelectFnID,
+    SelectSingleModKeyID,
     MacroKeySetting,
     MediaKeySetting,
     TrackPointSpeedChart,
@@ -30,31 +33,50 @@ use components::{
 
 use models::{
     Board, LogicalLayout, GeneralSeitting, MacroKey, 
-    default_fn_id, default_macro_key_map, default_media_key_map, default_enable_middle_click,
-    default_tp_accel_coeffs
+    default_fn_id, default_macro_key_map, default_media_key_map, MouseButtonSettings,
+    default_tp_accel_coeffs, default_single_mod_key_id
 };
-use utils::{load_url, load_or_download_firmware};
+use utils::load_or_download_firmware;
 
-// Assets
-const FAVICON: Asset = asset!("/public/favicon.ico");
-const MAIN_CSS: Asset = asset!("/public/styling/main.css");
-const TAILWIND_CSS: Asset = asset!("/public/tailwind.css");
+// Stylesheets are embedded (not `asset!()`) so the Windows exe runs on its own,
+// without an `assets` folder next to it.
+const MAIN_CSS: &str = include_str!("../public/styling/main.css");
+const TAILWIND_CSS: &str = include_str!("../public/tailwind.css");
 
-// Constants
-const EXE_URL_SETTING_PATH: &str = "settings/url.txt";
+// Window icon on Linux. Windows reads it from the exe resource embedded by
+// `dx bundle` and macOS from the .app bundle.
+#[cfg(target_os = "linux")]
+const WINDOW_ICON: &[u8] = include_bytes!("../icons/256x256.png");
 
 
 fn main() {
-    dioxus::launch(App);
+    let cfg = dioxus::desktop::Config::new();
+    #[cfg(target_os = "linux")]
+    let cfg = cfg.with_icon(
+        dioxus::desktop::icon_from_memory(WINDOW_ICON).expect("bundled icon must be valid"),
+    );
+    // tao only sets the small (title bar) icon; the taskbar shows the big one.
+    // 32512 (IDI_APPLICATION) is the id `dx bundle` gives the exe icon.
+    #[cfg(target_os = "windows")]
+    let cfg = cfg.with_on_window(|window, _| {
+        use dioxus::desktop::tao::platform::windows::{IconExtWindows, WindowExtWindows};
+        use dioxus::desktop::tao::window::Icon;
+        window.set_taskbar_icon(Icon::from_resource(32512, None).ok());
+    });
+    // Keep the WebView2 profile in the data directory rather than next to the
+    // exe, so the exe also runs from read-only folders when `data` is absent.
+    #[cfg(target_os = "windows")]
+    let cfg = cfg.with_data_directory(paths::data_dir().join("webview"));
+    dioxus::LaunchBuilder::desktop().with_cfg(cfg).launch(App);
 }
 
 #[component]
 fn App() -> Element {
 
-    let general_setting = GeneralSeitting::load_from_files().unwrap();
+    let general_setting = GeneralSeitting::load_embedded().expect("bundled settings must be valid");
 
     // Firmware to be patched
-    let exe_url = load_url(Path::new(EXE_URL_SETTING_PATH)).unwrap();
+    let exe_url = general_setting.official_firmware_url.clone();
     let firmware_future = use_resource({move || {
         let exe_url_cloned = exe_url.clone();
         async move {
@@ -63,9 +85,8 @@ fn App() -> Element {
     }});
 
     rsx! {
-        document::Link { rel: "icon", href: FAVICON }
-        document::Link { rel: "stylesheet", href: MAIN_CSS }
-        document::Link { rel: "stylesheet", href: TAILWIND_CSS }
+        style { {MAIN_CSS} }
+        style { {TAILWIND_CSS} }
         MainWindow { general_setting, firmware_future }
     }
 }
@@ -81,6 +102,9 @@ pub fn MainWindow(
 
     // Error message
     let error_msg: Signal<Option<String>> = use_signal(|| None);
+
+    // Firmware ready to be flashed (shows the install dialog)
+    let flash_job: Signal<Option<ku1255_core::flash::CheckedImage>> = use_signal(|| None);
 
     // Board variables
     let avail_board_cloned = general_setting.avail_boards.clone();
@@ -106,9 +130,10 @@ pub fn MainWindow(
 
     // Other variables
     let fn_id = use_signal(default_fn_id);
+    let single_mod_key_id = use_signal(default_single_mod_key_id);
     let macro_key_map: Signal<BTreeMap<u8, MacroKey>> = use_signal(default_macro_key_map);
     let media_key_map: Signal<BTreeMap<u8, u16>> = use_signal(default_media_key_map);
-    let mut enable_middle_click: Signal<bool> = use_signal(default_enable_middle_click);
+    let mut mouse_buttons: Signal<MouseButtonSettings> = use_signal(MouseButtonSettings::default);
     let trackpoint_speed_settings: Signal<models::TrackPointSpeedSettings> = use_signal(default_tp_accel_coeffs);
 
     // UI switch
@@ -117,6 +142,10 @@ pub fn MainWindow(
     rsx! {
         if let Some(msg) = error_msg() {
             ErrorMessage { msg, error_msg }
+        }
+
+        if flash_job.read().is_some() {
+            FlashDialog { flash_job }
         }
 
         div { class: "min-h-screen bg-gray-600 text-slate-100",
@@ -141,10 +170,11 @@ pub fn MainWindow(
                             id_layout_l0,
                             id_layout_l1,
                             fn_id,
+                            single_mod_key_id,
                             trackpoint_speed_settings,
                             macro_key_map,
                             media_key_map,
-                            enable_middle_click,
+                            mouse_buttons,
                         }
                         ButtonSave {
                             selected_board,
@@ -152,22 +182,25 @@ pub fn MainWindow(
                             id_layout_l0,
                             id_layout_l1,
                             fn_id,
+                            single_mod_key_id,
                             trackpoint_speed_settings,
                             macro_key_map,
                             media_key_map,
-                            enable_middle_click,
+                            mouse_buttons,
                         }
                         ButtonInstall {
                             id_layout_l0,
                             id_layout_l1,
                             firmware_future,
                             fn_id,
+                            single_mod_key_id,
                             trackpoint_speed_settings,
                             macro_key_map,
                             media_key_map,
-                            enable_middle_click,
+                            mouse_buttons,
                             selected_board,
                             error_msg,
+                            flash_job,
                         }
                     }
 
@@ -276,13 +309,50 @@ pub fn MainWindow(
                                                     map_key_label: selected_logical_layout().map_key_label.clone(),
                                                 }
 
+                                                label { class: "text-lg", "● Single 'Mod' key behavior:" }
+                                                SelectSingleModKeyID {
+                                                    general_setting: general_setting.clone(),
+                                                    single_mod_key_id,
+                                                    map_key_label: selected_logical_layout().map_key_label.clone(),
+                                                }
+
                                                 label { class: "text-lg", "● Force to disable Thinkpad preferred scrolling:" }
                                                 input {
                                                     r#type: "checkbox",
                                                     class: "justify-self-start",
-                                                    checked: enable_middle_click(),
+                                                    checked: mouse_buttons().enable_middle_click,
                                                     onchange: move |evt| {
-                                                        enable_middle_click.set(evt.checked());
+                                                        mouse_buttons.write().enable_middle_click = evt.checked();
+                                                    },
+                                                }
+
+                                                label { class: "text-lg", "● Disable left button click:" }
+                                                input {
+                                                    r#type: "checkbox",
+                                                    class: "justify-self-start",
+                                                    checked: mouse_buttons().disable_left_click,
+                                                    onchange: move |evt| {
+                                                        mouse_buttons.write().disable_left_click = evt.checked();
+                                                    },
+                                                }
+
+                                                label { class: "text-lg", "● Disable right button click:" }
+                                                input {
+                                                    r#type: "checkbox",
+                                                    class: "justify-self-start",
+                                                    checked: mouse_buttons().disable_right_click,
+                                                    onchange: move |evt| {
+                                                        mouse_buttons.write().disable_right_click = evt.checked();
+                                                    },
+                                                }
+
+                                                label { class: "text-lg", "● Disable middle button click:" }
+                                                input {
+                                                    r#type: "checkbox",
+                                                    class: "justify-self-start",
+                                                    checked: mouse_buttons().disable_middle_click,
+                                                    onchange: move |evt| {
+                                                        mouse_buttons.write().disable_middle_click = evt.checked();
                                                     },
                                                 }
                                             }
