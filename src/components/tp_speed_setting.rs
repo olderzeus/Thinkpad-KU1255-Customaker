@@ -21,7 +21,7 @@ pub fn TrackPointSpeedChart(tp_data: Signal<TrackPointSpeedSettings>) -> Element
     const HEIGHT: f32 = 480.0;
 
     const MARGIN_LEFT: f32 = 72.0;
-    const MARGIN_RIGHT: f32 = 150.0;
+    const MARGIN_RIGHT: f32 = 20.0;
     const MARGIN_TOP: f32 = 28.0;
     const MARGIN_BOTTOM: f32 = 56.0;
 
@@ -61,7 +61,7 @@ pub fn TrackPointSpeedChart(tp_data: Signal<TrackPointSpeedSettings>) -> Element
 
     rsx! {
         div {
-            class: "w-full rounded-2xl bg-gray-900 p-4",
+            class: "w-full rounded-lg bg-gray-900 p-2",
             style: "max-width: 1280px;",
 
             // ===== Chart =====
@@ -187,30 +187,13 @@ pub fn TrackPointSpeedChart(tp_data: Signal<TrackPointSpeedSettings>) -> Element
                     }
                 }
 
-                for i in 0..9 {
-                    {
-                        let lx = WIDTH - 125.0;
-                        let ly = 42.0 + i as f32 * 28.0;
-                        rsx! {
-                            line {
-                                x1: lx,
-                                y1: ly,
-                                x2: lx + 22.0,
-                                y2: ly,
-                                stroke: COLORS[i],
-                                stroke_width: "2",
-                                opacity: "1.0"
-                            }
+            }
 
-                            text {
-                                x: lx + 30.0,
-                                y: ly + 4.0,
-                                font_size: "14",
-                                fill: "#d4d4d8",
-                                font_weight: "400",
-                                {format!("{} {}", language.text("trackpoint.speed"), i + 1)}
-                            }
-                        }
+            div { class: "flex flex-wrap justify-center gap-x-2 gap-y-1 pt-1 text-xs text-gray-200",
+                for i in 0..9 {
+                    div { class: "flex items-center gap-1",
+                        span { style: format!("display:inline-block;width:0.9rem;height:2px;background-color:{}", COLORS[i]) }
+                        span { {format!("{} {}", language.text("trackpoint.speed"), i + 1)} }
                     }
                 }
             }
@@ -225,7 +208,7 @@ pub fn TrackPointSpeedTableEditor(
     let language = use_ui_language()();
     rsx! {
         div {
-            class: "mb-3 text-lg font-semibold text-gray-300",
+            class: "mb-1 text-lg font-semibold text-gray-300",
             {language.text("trackpoint.manual")}
         }
 
@@ -237,14 +220,14 @@ pub fn TrackPointSpeedTableEditor(
                     tr { class: "",
 
                         th {
-                            class: "sticky left-0 top-0 z-30 bg-gray-800 px-3 py-2 text-center",
+                            class: "sticky left-0 top-0 z-30 bg-gray-800 px-2 py-1 text-center",
                             {language.text("trackpoint.tilt")}
                         }
 
                         for speed_idx in 0..9 {
                             th {
                                 key: "speed-header-{speed_idx}",
-                                class: "sticky top-0 z-20 bg-gray-800 px-3 py-2 text-center",
+                                class: "sticky top-0 z-20 bg-gray-800 px-2 py-1 text-center",
                                 {format!("{} {}", language.text("trackpoint.speed"), speed_idx + 1)}
                             }
                         }
@@ -258,18 +241,18 @@ pub fn TrackPointSpeedTableEditor(
                             class: "",
 
                             td {
-                                class: "sticky left-0 z-10 bg-gray-800 text-center px-2 py-1 font-medium",
+                                class: "sticky left-0 z-10 bg-gray-800 text-center px-1 py-0.5 font-medium",
                                 "{tilt}"
                             }
 
                             for speed_idx in 0..9 {
                                 td {
                                     key: "cell-{tilt}-{speed_idx}",
-                                    class: "border border-gray-700 p-1",
+                                    class: "border border-gray-700 p-0.5",
 
                                     input {
                                         class: "
-                                            w-14
+                                            w-11
                                             bg-gray-900
                                             text-gray-100
                                             text-center
@@ -531,17 +514,17 @@ pub fn TrackPointSpeedPresetButtons(
 
 
 
-    let button_class = "px-4 py-2 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white";
+    let button_class = "px-2 py-1 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white";
 
     rsx! {
         
         div {
-            class: "mb-3 text-lg font-semibold text-gray-300",
+            class: "mb-1 text-lg font-semibold text-gray-300",
             {language.text("trackpoint.easy")}
         }
 
         div {
-            class: "mb-6 flex flex-wrap gap-4",
+            class: "mb-2 flex flex-wrap gap-2",
 
             button {
                 class: "{button_class}",

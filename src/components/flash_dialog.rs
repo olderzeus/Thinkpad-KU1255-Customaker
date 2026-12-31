@@ -93,7 +93,7 @@ pub fn FlashDialog(flash_job: Signal<Option<CheckedImage>>) -> Element {
 
     rsx! {
         div { class: "fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50",
-            div { class: "bg-gray-900 text-slate-100 p-6 rounded-xl shadow-lg w-[36rem] max-w-full flex flex-col gap-3",
+            div { class: "bg-gray-900 text-slate-100 p-3 rounded-xl shadow-lg w-[36rem] max-w-full flex flex-col gap-2",
                 strong { class: "text-lg", {language.text("flash.title")} }
                 p { class: "font-bold {banner_class}", "{banner}" }
                 div { class: "w-full h-3 bg-gray-700 rounded",
@@ -105,14 +105,14 @@ pub fn FlashDialog(flash_job: Signal<Option<CheckedImage>>) -> Element {
                 div { class: "flex justify-end gap-2",
                     if !matches!(state(), FlashState::Succeeded) {
                         button {
-                            class: "px-4 py-2 bg-indigo-900 text-white rounded shadow hover:bg-indigo-600 border border-white disabled:opacity-50",
+                            class: "px-2 py-1 bg-indigo-900 text-white rounded shadow hover:bg-indigo-600 border border-white disabled:opacity-50",
                             disabled: running,
                             onclick: start,
                             { start_label }
                         }
                     }
                     button {
-                        class: "px-4 py-2 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white disabled:opacity-50",
+                        class: "px-2 py-1 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white disabled:opacity-50",
                         disabled: running,
                         onclick: move |_| flash_job.set(None),
                         { close_label }

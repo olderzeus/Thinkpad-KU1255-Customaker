@@ -206,16 +206,16 @@ pub fn MainWindow(
 
         div { class: "min-h-screen bg-gray-600 text-slate-100",
 
-            div { class: "mx-auto w-full p-4 space-y-4",
+            div { class: "mx-auto w-full p-1 space-y-2",
 
-                div { class: "flex gap-4 min-h-screen w-full",
+                div { class: "flex gap-1 min-h-screen w-full",
 
                     // Left side bar
-                    div { class: "w-min bg-gray-900 p-4 rounded shadow flex flex-col gap-4",
-                        div { class: "relative min-w-[9rem]",
+                    div { class: "w-min bg-gray-900 p-2 rounded shadow flex flex-col gap-2",
+                        div { class: "relative min-w-[8rem]",
                             select {
                                 id: "interface-language",
-                                class: "w-full cursor-pointer appearance-none rounded border border-white bg-gray-800 px-3 pb-2 pr-8 pt-6 text-sm font-medium text-white hover:bg-gray-700 focus:ring-2 focus:ring-sky-300",
+                                class: "w-full cursor-pointer appearance-none rounded border border-white bg-gray-800 px-2 pb-1 pr-7 pt-5 text-sm font-medium text-white hover:bg-gray-700 focus:ring-2 focus:ring-sky-300",
                                 value: language.code(),
                                 onchange: move |event| {
                                     let selected = UiLanguage::from_code(&event.value());
@@ -228,10 +228,10 @@ pub fn MainWindow(
                                     option { key: "{available.code()}", value: available.code(), {available.name()} }
                                 }
                             }
-                            label { class: "absolute left-3 top-1.5 cursor-pointer text-xs text-gray-300",
+                            label { class: "absolute left-2 top-0.5 cursor-pointer text-xs text-gray-300",
                                 r#for: "interface-language", {language_label}
                             }
-                            span { class: "pointer-events-none absolute bottom-2 right-3 text-gray-200", aria_hidden: "true", "▾" }
+                            span { class: "pointer-events-none absolute bottom-1 right-2 text-gray-200", aria_hidden: "true", "▾" }
                         }
                         hr {}
                         ButtonTab { tabname: language.text("tab.key_mapping").to_owned(), tabkind: models::Tab::Keyboard, current_tab },
@@ -282,11 +282,11 @@ pub fn MainWindow(
                     }
 
                     // Wrapper 
-                    div { class: "gap-4 space-y-4 w-full min-h-screen",
+                    div { class: "gap-1 space-y-1 w-full min-h-screen",
 
                         // Board and Language select bar
-                        div { class: "w-full bg-gray-900 p-4 rounded shadow flex flex-wrap items-end gap-4",
-                            div { class: "flex flex-wrap items-center gap-4",
+                        div { class: "w-full bg-gray-900 p-2 rounded shadow flex flex-wrap items-end gap-2",
+                            div { class: "flex flex-wrap items-center gap-2",
                                 label { class: "text-gray-200", {language.text("layout.keyboard")} }
                                 SelectBoard {
                                     general_setting: general_setting.clone(),
@@ -294,7 +294,7 @@ pub fn MainWindow(
                                     selected_logical_layout_name,
                                     selected_board,
                                 }
-                                div { class: "w-4" }
+                                div { class: "w-2" }
                                 label { class: "text-gray-200", {language.text("layout.selector")} }
                                 SelectLogicalLayout {
                                     general_setting: general_setting.clone(),
@@ -305,7 +305,7 @@ pub fn MainWindow(
                         }
                         
                         // Main content
-                        div { class: "bg-gray-900 rounded flex flex-col p-4 min-h-screen gap-4 overflow-auto",
+                        div { class: "bg-gray-900 rounded flex flex-col p-2 min-h-screen gap-1 overflow-auto",
                             { match current_tab() {
                                     models::Tab::Keyboard => {
                                         rsx! {
@@ -325,7 +325,7 @@ pub fn MainWindow(
                                                 id_layout_l0,
                                                 id_layout_l1,
                                             }
-                                            div { class: "flex items-center px-4",
+                                            div { class: "flex items-center px-1",
                                                 ButtonCopyLayer { id_layout_l0, id_layout_l1 }
                                             }
                                         }                                        
@@ -353,8 +353,8 @@ pub fn MainWindow(
                                     },
                                     models::Tab::Trackpoint => {
                                         rsx!{
-                                            div { class: "flex gap-12 px-4",
-                                                div { class: "flex flex-col space-y-2 min-w-[600px]",
+                                            div { class: "flex gap-4 px-1",
+                                                div { class: "flex flex-col space-y-1 w-[420px] min-w-[420px] shrink-0",
                                                     TrackPointSpeedPresetButtons { 
                                                         tp_data: trackpoint_speed_settings, 
                                                         default_coeffs: default_tp_accel_coeffs().coeffs.clone()
@@ -363,7 +363,7 @@ pub fn MainWindow(
                                                         tp_data: trackpoint_speed_settings,
                                                     }
                                                 }
-                                                div { class: "flex flex-col space-y-2",
+                                                div { class: "flex flex-col space-y-1",
                                                     TrackPointSpeedTableEditor {
                                                         tp_data: trackpoint_speed_settings,
                                                     }
@@ -378,7 +378,7 @@ pub fn MainWindow(
                                     models::Tab::KeyMatrix => {rsx!{}},
                                     models::Tab::Others => {
                                         rsx! {
-                                            div { class: "grid grid-cols-[minmax(0,1fr),auto] gap-x-6 gap-y-3 items-center",
+                                            div { class: "grid grid-cols-[minmax(0,1fr),auto] gap-x-3 gap-y-1 items-center",
                                                 label { class: "text-lg", {language.text("other.fn_trigger")} }
                                                 SelectFnID {
                                                     general_setting: general_setting.clone(),

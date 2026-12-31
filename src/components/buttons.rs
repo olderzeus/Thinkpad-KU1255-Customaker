@@ -28,7 +28,7 @@ pub fn ButtonCopyLayer(
     rsx! {
         div { class: "relative inline-flex",
             button {
-                class: "px-4 py-2 bg-gray-500 text-white rounded shadow hover:bg-gray-600",
+                class: "px-2 py-1 bg-gray-500 text-white rounded shadow hover:bg-gray-600",
                 onclick: move |_| { id_layout_l1.set(id_layout_l0().clone()) },
                 {language.text("mapping.copy_to_second")}
             }
@@ -54,7 +54,7 @@ pub fn ButtonInstall(
     let language = use_ui_language()();
     rsx! {
         button {
-            class: "px-4 py-2 bg-indigo-900 text-white rounded shadow hover:bg-indigo-600 border border-white",
+            class: "px-2 py-1 bg-indigo-900 text-white rounded shadow hover:bg-indigo-600 border border-white",
             onclick: move |_| {
                 match prepare_firmware(
                     id_layout_l0,
@@ -94,7 +94,7 @@ pub fn ButtonLoad(
     let language = use_ui_language()();
     rsx! {
         button {
-            class: "px-4 py-2 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white",
+            class: "px-2 py-1 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white",
             onclick: move |_| {
                 let file = FileDialog::new()
                     .add_filter(language.text("files.config_filter"), &["json"])
@@ -156,7 +156,7 @@ pub fn ButtonSave(
     let language = use_ui_language()();
     rsx! {
         button {
-            class: "px-4 py-2 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white",
+            class: "px-2 py-1 bg-gray-800 text-white rounded shadow hover:bg-gray-700 border border-white",
             onclick: move |_| {
                 let save_path = FileDialog::new()
                     .add_filter(language.text("files.json_filter"), &["json"])
@@ -198,7 +198,7 @@ pub fn ButtonTab(
     let color = if current_tab() == tabkind { "bg-gray-500 hover:bg-gray-500" } else { "bg-gray-900 hover:bg-gray-700" };
     rsx! {
         button {
-            class: format!("whitespace-nowrap text-left px-4 py-2 rounded {color}"),
+            class: format!("whitespace-nowrap text-left px-2 py-1 rounded {color}"),
             onclick: move |_| current_tab.set(tabkind),
             {tabname}
         }

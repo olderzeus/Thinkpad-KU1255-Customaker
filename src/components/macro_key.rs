@@ -19,12 +19,12 @@ pub fn MacroKeySetting(
     let (macro_key_map_read_01_12, macro_key_map_read_13_24) = macro_key_map_read.iter()
         .partition::<BTreeMap<_, _>, _>(|(tid, _)| *tid < &244);
     rsx! {
-        div { class: "flex gap-12 px-4 divide-x divide-gray-200",
-            div { class: "flex min-w-0 flex-1 flex-col space-y-2",
+        div { class: "flex gap-4 px-1 divide-x divide-gray-200",
+            div { class: "flex min-w-0 flex-1 flex-col space-y-1",
                 { macro_key_map_read_01_12.keys().map(|&trigger_id| {
                     let label = format!("{} {:02}", language.text("macro.slot"), trigger_id - 231);
                     rsx!(
-                        div { class: "flex gap-4 py-2",
+                        div { class: "flex gap-2 py-0.5",
                             span { class: "text-right whitespace-nowrap", {label} },
                             SelectMacroKeyID {
                                 general_setting: general_setting.clone(),
@@ -40,11 +40,11 @@ pub fn MacroKeySetting(
                     )
                 })}
             }
-            div { class: "flex min-w-0 flex-1 flex-col space-y-2 pl-8",
+            div { class: "flex min-w-0 flex-1 flex-col space-y-1 pl-4",
                 { macro_key_map_read_13_24.keys().map(|&trigger_id| {
                     let label = format!("{} {:02}", language.text("macro.slot"), trigger_id - 231);
                     rsx!(
-                        div { class: "flex gap-4 py-2",
+                        div { class: "flex gap-2 py-0.5",
                             span { class: "text-right whitespace-nowrap", {label} },
                             SelectMacroKeyID {
                                 general_setting: general_setting.clone(),
@@ -115,7 +115,7 @@ pub fn MacroKeyItem(
 ) -> Element {
     let language = use_ui_language()();
     rsx! (
-        div { class: "flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1 text-sm",
+        div { class: "flex min-w-0 flex-1 flex-wrap gap-x-2 gap-y-0.5 text-sm",
             div {
                 div { class: "flex items-center gap-1",
                     input {

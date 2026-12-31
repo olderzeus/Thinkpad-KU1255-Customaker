@@ -14,13 +14,13 @@ pub fn MediaKeySetting(
     let media_key_map_read = media_key_map.read();
     rsx! {
         div {
-            class: "flex flex-col space-y-4",
+            class: "flex flex-col space-y-1",
             {
                 media_key_map_read.iter().map(|(trigger_key_id, media_key_id)| {
                     let label = format!("{} {:02}", language.text("media.slot"), trigger_key_id - 212);
                     rsx!(
                         div {
-                            class: "flex gap-4 px-4 py-2",
+                            class: "flex gap-2 px-1 py-0.5",
                             span {
                                 class: "text-right whitespace-nowrap",
                                 {label}

@@ -35,15 +35,15 @@ pub fn Popup(
                     class: "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50",
                     id: "overlay",                    
                     div { 
-                        class: "bg-white p-6 rounded-lg shadow-lg w-80",
+                        class: "bg-white p-3 rounded-lg shadow-lg w-80",
                         label {
                             onmounted: move |cx| {input_ref.set(Some(cx.data()))},
-                            class: "block mb-2 text-sm font-medium text-gray-700",
+                            class: "block mb-1 text-sm font-medium text-gray-700",
                             r#for: "options",
                             {language.format("mapping.choose_key", &[("address", &key_address.to_string())])}
                         }
                         select {
-                            class: "w-full p-2 border border-gray-300 rounded mb-4 text-gray-700",
+                            class: "w-full p-1.5 border border-gray-300 rounded mb-2 text-gray-700",
                             id: "options",
                             value: selected_id,
                             onchange: move |evt| {
@@ -72,7 +72,7 @@ pub fn Popup(
                             }
                         }
                         button {
-                            class: "w-full bg-red-600 text-white py-2 rounded hover:bg-red-700",
+                            class: "w-full bg-red-600 text-white py-1 rounded hover:bg-red-700",
                             id: "submitBtn",
                             onclick: move |_evt| {
                                 selected_address.set(None);

@@ -2660,7 +2660,7 @@ dependencies = [
 
 [[package]]
 name = "ku1255-firmware-modifier"
-version = "0.11.4"
+version = "1.0.0"
 dependencies = [
  "csv",
  "dioxus",

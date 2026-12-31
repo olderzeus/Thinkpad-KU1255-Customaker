@@ -1050,17 +1050,23 @@
 ; | 0x002b | <- trackpoint accelaration coefficient -| ROM-Loaded POINT (9) <<<
 ; | 0x002c | <- trackpoint accelaration coefficient -| ROM-Loaded POINT (9) <<<
 
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
-;; <NOP> <- CURRENTLY NOT USED
+
+; if FnLock = 1
+; (else FnLock = 0)
+; (FnLock = 1) set P5.0 low (LED on)
+; Skip to Fn_Led_Done
+
+; (FnLock = 0) set P5.0 hi (LED off)
+
+; if CapsLock = 1
+; (else CapsLock = 0)
+; (CapsLock = 1) set P5.1 low (LED on)
+; Skip to Caps_Led_Done
+
+; (CapsLock = 0) set P5.1 hi (LED off)
+
+; jump back interrupt
+
 ;; <NOP> <- CURRENTLY NOT USED
 ;; <NOP> <- CURRENTLY NOT USED
 ;; <NOP> <- CURRENTLY NOT USED

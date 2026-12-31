@@ -4214,47 +4214,71 @@
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": " func_fn_led:"
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    B0BTS1       0x00.1               "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    JMP          _fn_led_off          "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    B0BCLR       P5.0                 "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    JMP          _fn_led_done         "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "_fn_led_off:"
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    B0BSET       P5.0                 "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "_fn_led_done:"
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    B0BTS1       0x76.1               "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    JMP          _caps_led_off        "
     },
     {
       "op": "insert",
-      "code": "    NOP                               "
+      "code": "    B0BCLR       P5.1                 "
+    },
+    {
+      "op": "insert",
+      "code": "    JMP          _caps_led_done       "
+    },
+    {
+      "op": "insert",
+      "code": "_caps_led_off:"
+    },
+    {
+      "op": "insert",
+      "code": "    B0BSET       P5.1                 "
+    },
+    {
+      "op": "insert",
+      "code": "_caps_led_done:"
+    },
+    {
+      "op": "insert",
+      "code": "    JMP          _interrupt_003e      "
+    },
+    {
+      "op": "insert",
+      "code": ""
     },
     {
       "op": "insert",
@@ -13921,8 +13945,8 @@
       "from": 3472
     },
     {
-      "op": "copy",
-      "from": 3473
+      "op": "insert",
+      "code": "    JMP          func_fn_led          "
     },
     {
       "op": "copy",

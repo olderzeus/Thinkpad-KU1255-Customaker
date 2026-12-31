@@ -137,6 +137,16 @@ While a custom `diff.json` is present, the install dialog shows a warning. Delet
 A custom template is not updated with the app, and a broken one can produce firmware that does not work; restore with the official Lenovo installer if needed.
 See the [development guide](dev/README.md) for how to make one.
 
+## Adding FnLock / CapsLock indicator LEDs
+
+The stock KU-1255 has no FnLock / CapsLock indicator LEDs. The firmware template bundled in this branch can drive two added LEDs to show the **FnLock** and **CapsLock** states: the MCU's `P5.0` drives the FnLock LED and `P5.1` drives the CapsLock LED.
+
+To install them, solder two LEDs onto the board, each with a **1.5 kΩ** current-limiting resistor in series to the corresponding pin and power. The locations of the LEDs, resistors, and MCU pins (`P2.7` / `P5.0` / `P5.1`, VCC and ground) are shown below.
+
+![FnLock / CapsLock indicator LED modification](docs/ledmod.jpg)
+
+> Note: This requires disassembly and soldering, and depends on a firmware template that includes the indicator control code (the template bundled in this branch does). If you use a custom `diff.json` without that code, the added LEDs will not light up. Disassembling and soldering carry a risk of damaging the keyboard; proceed with care.
+
 ---
 
 # Development
