@@ -14,9 +14,9 @@ const INSTALLER_SHA256: &str = "7116a3819ee094857d21e4671cb6cf953d582372126f0f67
 const FW_ORG_SHA256: &str = "286c7ea1a524456c0069ec9f3ebe7d4646665e07ed300f18b229f5cdbf6c9c55";
 /// dissn8.py -c sn8f2288.cfg fw_org.bin
 const FW_ORG_ASM_SHA256: &str = "a9e06df52b36800ff61a81ce45f4489cf6cb495be9dea4a7e632bc1c786e18bd";
-/// assn8.py on the template rendered with default values
+/// assn8.py on the template rendered with default values (with indicator LED support)
 const FW_DEFAULT_BIN_SHA256: &str =
-    "566541dad80550342169c108bef1b44bce34bea09a8d5fb3cd162cb77ad71b6a";
+    "b7f4ebca7e0d7d221f7327dee6f1cd83964852f23ed9aa6cca954ab1b497d621";
 
 fn sha256(data: &[u8]) -> String {
     Sha256::digest(data)

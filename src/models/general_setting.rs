@@ -275,7 +275,7 @@ mod tests {
         let settings = GeneralSeitting::load_embedded().unwrap();
         let boards: Vec<_> = settings.avail_boards.iter().map(|b| b.board_name.as_str()).collect();
         // The first board is the default selection.
-        assert_eq!(boards, ["0B47190", "0B47208", "0B47221"]);
+        assert_eq!(boards, ["0B47190", "0B47208", "0B47221", "45N2211"]);
         let layouts: Vec<_> = settings.avail_logical_layouts.iter().map(|l| l.layout_name.as_str()).collect();
         assert_eq!(layouts, ["JP_Japanese", "UK_English", "US_English"]);
         for board in &settings.avail_boards {
